@@ -1,14 +1,21 @@
 package fisei.uta.ec.bookapp;
 
 import android.annotation.SuppressLint;
+import android.content.ContentValues;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+
 import androidx.appcompat.widget.Toolbar;
 
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentTransaction;
+
+import com.google.android.material.snackbar.Snackbar;
+
+import fisei.uta.ec.bookapp.data.DatabaseDescription;
 
 public class MainActivity extends AppCompatActivity
     implements ContactsFragment.ContactsFragmentListener,
@@ -89,11 +96,30 @@ AddEditFragment.AddEditFragmentListener{
     }
 
     @Override
-    public void onContactDeleted(){
+    public void onContactDeleted(ContentValues deletedContact){
         getSupportFragmentManager().popBackStack();
         if (contactsFragment != null) {
             contactsFragment.updateContractList();
         }
+
+        View view = findViewById(R.id.fragmentContainer);
+        if (view == null) {
+            view = findViewById(R.id.main); // Si existe un CoordinatorLayout en activity_main
+        }
+        if (view == null) {
+            view = findViewById(android.R.id.content);
+        }
+
+        Snackbar.make(view, R.string.contact_deleted, Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        getContentResolver().insert(DatabaseDescription.Contact.CONTENT_URI, deletedContact);
+                        if (contactsFragment != null) {
+                            contactsFragment.updateContractList();
+                        }
+                    }
+                }).show();
     }
 
     @Override

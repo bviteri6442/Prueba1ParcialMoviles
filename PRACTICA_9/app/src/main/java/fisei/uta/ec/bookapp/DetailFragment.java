@@ -2,6 +2,7 @@ package fisei.uta.ec.bookapp;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
 import androidx.loader.content.Loader;
@@ -30,7 +31,7 @@ import fisei.uta.ec.bookapp.data.DatabaseDescription;
 public class DetailFragment extends Fragment implements LoaderManager.LoaderCallbacks<Cursor> {
 
     public interface DetailFragmentListener {
-        void onContactDeleted();
+        void onContactDeleted(ContentValues deletedContact);
         void onEditContact(Uri contactUri);
     }
 
@@ -105,52 +106,31 @@ public class DetailFragment extends Fragment implements LoaderManager.LoaderCall
         return view;
     }
 
-    public static class ConfirmDeleteDialogFragment extends DialogFragment {
-        @NonNull
-        @Override
-        public Dialog onCreateDialog(Bundle bundle) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
-            builder.setTitle(R.string.confirm_title);
-            builder.setMessage(R.string.confirm_message);
-
-            builder.setPositiveButton(R.string.button_delete,
-                    (dialog, button) -> {
-                        Fragment parentFragment = getParentFragment();
-                        if (parentFragment instanceof DetailFragment) {
-                            DetailFragment detailFragment = (DetailFragment) parentFragment;
-                            if (detailFragment.getActivity() != null) {
-                                detailFragment.getActivity().getContentResolver().delete(
-                                        detailFragment.contactUri, null, null);
-                                detailFragment.listener.onContactDeleted();
-                            }
-                        }
-                    });
-
-            builder.setNegativeButton(R.string.button_cancel, null);
-            return builder.create();
-        }
-    }
-
-
     private void deleteContact() {
         new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.confirm_title)
                 .setMessage(R.string.confirm_message)
                 .setPositiveButton(R.string.button_delete, (dialog, which) -> {
                     if (contactUri != null) {
+                        // Guardar datos para poder deshacer
+                        ContentValues deletedContact = new ContentValues();
+                        deletedContact.put(DatabaseDescription.Contact.COLUMN_NAME, nameTextView.getText().toString());
+                        deletedContact.put(DatabaseDescription.Contact.COLUMN_PHONE, phoneTextView.getText().toString());
+                        deletedContact.put(DatabaseDescription.Contact.COLUMN_EMAIL, emailTextView.getText().toString());
+                        deletedContact.put(DatabaseDescription.Contact.COLUMN_STREET, streetTextView.getText().toString());
+                        deletedContact.put(DatabaseDescription.Contact.COLUMN_CITY, cityTextView.getText().toString());
+                        deletedContact.put(DatabaseDescription.Contact.COLUMN_STATE, stateTextView.getText().toString());
+                        deletedContact.put(DatabaseDescription.Contact.COLUMN_ZIP, zipTextView.getText().toString());
+
                         int rowsDeleted = requireActivity().getContentResolver().delete(contactUri, null, null);
                         if (rowsDeleted > 0 && listener != null) {
-                            listener.onContactDeleted();
+                            listener.onContactDeleted(deletedContact);
                         }
                     }
                 })
                 .setNegativeButton(R.string.button_cancel, null)
                 .show();
     }
-
-
-
-
 
     @Override
     public Loader<Cursor> onCreateLoader(int id, Bundle args) {

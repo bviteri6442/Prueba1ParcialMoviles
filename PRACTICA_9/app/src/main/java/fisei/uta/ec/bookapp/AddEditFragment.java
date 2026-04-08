@@ -8,7 +8,9 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -148,15 +150,51 @@ public class AddEditFragment extends Fragment implements LoaderManager.LoaderCal
     };
 
     private void saveContact(){
+        String name = nameTextInputLayout.getEditText().getText().toString().trim();
+        String phone = phoneTextInputLayout.getEditText().getText().toString().trim();
+        String email = emailTextInputLayout.getEditText().getText().toString().trim();
+        String zip = zipTextInputLayout.getEditText().getText().toString().trim();
+
+        boolean isValid = true;
+
+        // Validación de Nombre (Obligatorio)
+        if (name.isEmpty()) {
+            nameTextInputLayout.setError(getString(R.string.error_name_required));
+            isValid = false;
+        } else {
+            nameTextInputLayout.setError(null);
+        }
+
+        // Validación de Email (Opcional con formato)
+        if (!email.isEmpty() && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            emailTextInputLayout.setError(getString(R.string.error_email_invalid));
+            isValid = false;
+        } else {
+            emailTextInputLayout.setError(null);
+        }
+
+        // Validación de Teléfono (10 dígitos exactos, solo números)
+        if (phone.length() != 10 || !TextUtils.isDigitsOnly(phone)) {
+            phoneTextInputLayout.setError(getString(R.string.error_phone_invalid));
+            isValid = false;
+        } else {
+            phoneTextInputLayout.setError(null);
+        }
+
+        // Validación de ZIP (5 dígitos exactos, solo números)
+        if (zip.length() != 5 || !TextUtils.isDigitsOnly(zip)) {
+            zipTextInputLayout.setError(getString(R.string.error_zip_invalid));
+            isValid = false;
+        } else {
+            zipTextInputLayout.setError(null);
+        }
+
+        if (!isValid) return;
+
         ContentValues contentValues =  new ContentValues();
-        contentValues.put(DatabaseDescription.Contact.COLUMN_NAME,
-                nameTextInputLayout.getEditText().getText().toString());
-
-        contentValues.put(DatabaseDescription.Contact.COLUMN_PHONE,
-                phoneTextInputLayout.getEditText().getText().toString());
-
-        contentValues.put(DatabaseDescription.Contact.COLUMN_EMAIL,
-                emailTextInputLayout.getEditText().getText().toString());
+        contentValues.put(DatabaseDescription.Contact.COLUMN_NAME, name);
+        contentValues.put(DatabaseDescription.Contact.COLUMN_PHONE, phone);
+        contentValues.put(DatabaseDescription.Contact.COLUMN_EMAIL, email);
 
         contentValues.put(DatabaseDescription.Contact.COLUMN_STREET,
                 streetTextInputLayout.getEditText().getText().toString());
@@ -167,8 +205,7 @@ public class AddEditFragment extends Fragment implements LoaderManager.LoaderCal
         contentValues.put(DatabaseDescription.Contact.COLUMN_STATE,
                 stateTextInputLayout.getEditText().getText().toString());
 
-        contentValues.put(DatabaseDescription.Contact.COLUMN_ZIP,
-                zipTextInputLayout.getEditText().getText().toString());
+        contentValues.put(DatabaseDescription.Contact.COLUMN_ZIP, zip);
 
         if (addingNewContact){
             Uri newContactUri = getActivity().getContentResolver().insert(

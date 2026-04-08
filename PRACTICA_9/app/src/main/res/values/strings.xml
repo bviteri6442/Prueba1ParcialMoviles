@@ -32,5 +32,11 @@
     <string name="add_contact_description">Agregar</string>
     <string name="save_button_description">Guardar</string>
 
+    <string name="error_name_required">El nombre es obligatorio</string>
+    <string name="error_email_invalid">Formato de email inválido</string>
+    <string name="error_phone_invalid">El teléfono debe tener 10 dígitos</string>
+    <string name="error_zip_invalid">El ZIP debe tener 5 dígitos</string>
+    <string name="contact_deleted">Contacto eliminado</string>
+    <string name="undo">DESHACER</string>
 
 </resources>
