@@ -173,8 +173,8 @@ public class AddEditFragment extends Fragment implements LoaderManager.LoaderCal
             emailTextInputLayout.setError(null);
         }
 
-        // Validación de Teléfono (10 dígitos exactos, solo números)
-        if (phone.length() != 10 || !TextUtils.isDigitsOnly(phone)) {
+        // Validación de Teléfono (10 dígitos exactos, y pasar solo números)
+        if (phone.length() >= 10 || !TextUtils.isDigitsOnly(phone)) {
             phoneTextInputLayout.setError(getString(R.string.error_phone_invalid));
             isValid = false;
         } else {
