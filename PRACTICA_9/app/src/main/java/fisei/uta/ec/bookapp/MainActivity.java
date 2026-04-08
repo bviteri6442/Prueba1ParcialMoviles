@@ -104,7 +104,7 @@ AddEditFragment.AddEditFragmentListener{
 
         View view = findViewById(R.id.fragmentContainer);
         if (view == null) {
-            view = findViewById(R.id.main); // Si existe un CoordinatorLayout en activity_main
+            view = findViewById(R.id.main_coordinator_layout); // Si existe un CoordinatorLayout en activity_main
         }
         if (view == null) {
             view = findViewById(android.R.id.content);
