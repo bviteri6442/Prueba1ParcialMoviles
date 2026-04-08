@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "fisei.uta.ec.bookapp"
-        minSdk = 24
+        minSdk = 34
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
