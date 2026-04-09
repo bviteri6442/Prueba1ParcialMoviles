@@ -174,12 +174,14 @@ public class AddEditFragment extends Fragment implements LoaderManager.LoaderCal
         }
 
         // Validación de Teléfono (10 dígitos exactos, y pasar solo números)
-        if (phone.length() >= 10 ) {
-            phoneTextInputLayout.setError(null);
-        } else {
-
+        phone = phone.replaceAll("[^0-9]", "");
+        if (phone.length() != 10 ) {
             phoneTextInputLayout.setError(getString(R.string.error_phone_invalid));
             isValid = false;
+
+        } else {
+            phoneTextInputLayout.setError(null);
+
         }
 
         // Validación de ZIP (5 dígitos exactos, solo números)
