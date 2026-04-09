@@ -1,0 +1,7 @@
+JUSTIFICACION:
+- Para que se normalize el numero de cedular al ingresarse con espacios y guiones 
+solo  tuvimos que colocar phone = phone.replaceAll("[^0-9]", ""); para que  nuestra variable phone 
+la usamos para la validacion y el replazo de la misma variable phone pero solo los numeros que hay dentro de la viarble 
+con esto podemos normalizar nuestro celular ingresado ya que de por si usamos String phone = phoneTextInputLayout.getEditText().getText().toString().trim()
+ y el atributo .trim() nos ayuda a limpiar los espacios vacios tambien antes de guardarse phoneTextInputLayout en nuestra variable para validar y normalizar
+phone.
